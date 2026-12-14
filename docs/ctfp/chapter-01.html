@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>1장. 범주와 합성 | 범주론 강의</title>
+  <link rel="stylesheet" href="../styles.css">
+  <script src="chapter-01.js" defer></script>
+</head>
+<body class="lecture">
+  <header class="site-header" aria-label="강의 경로">
+    <a href="../">범주론 강의</a><a href="./">책 목차</a><span aria-current="page">1장</span>
+  </header>
+  <nav class="deck-controls" aria-label="슬라이드 이동" hidden>
+    <button id="previous" type="button" aria-label="이전 슬라이드">← <span>이전</span></button>
+    <label class="slide-picker"><span class="sr-only">슬라이드 선택</span><select id="slide-select"></select></label>
+    <button id="next" type="button" aria-label="다음 슬라이드"><span>다음</span> →</button>
+  </nav>
+  <main class="deck">
+    <section id="intro" class="slide" data-title="범주와 합성">
+      <div>
+        <p class="section-label" lang="en">1 Category: The Essence of Composition</p>
+        <h1 tabindex="-1">범주: 합성의 본질</h1>
+        <p>범주는 객체와 객체 사이의 화살표로 이루어집니다. 화살표는 <strong>사상</strong>이라고도 부릅니다.</p>
+        <p>A에서 B로 가는 사상과 B에서 C로 가는 사상이 있으면, 범주에는 두 사상을 합성한 A에서 C로 가는 사상도 있어야 합니다.</p>
+      </div>
+      <figure class="board">
+        <div class="path" aria-label="A에서 f로 B에, B에서 g로 C에 도달합니다.">
+          <span class="node">A</span><span class="edge">f</span><span class="node">B</span><span class="edge">g</span><span class="node">C</span>
+        </div>
+        <div class="path shortcut" aria-label="A에서 합성 사상 g 합성 f로 C에 도달합니다.">
+          <span class="node">A</span><span class="edge">g ∘ f</span><span class="node">C</span>
+        </div>
+        <figcaption>두 화살표를 한 화살표로 합성합니다. 각 객체의 항등 사상은 이 그림에서 생략했습니다.</figcaption>
+      </figure>
+    </section>
+
+    <section id="arrows" class="slide" data-title="1.1 함수로 보는 화살표">
+      <div>
+        <p class="section-label">1.1 Arrows as Functions</p>
+        <h2 tabindex="-1">함수의 입출력을 연결합니다</h2>
+        <p>타입을 객체로, 함수를 사상으로 생각해 봅시다. <code>f: A → B</code>의 반환 타입 B와 <code>g: B → C</code>의 입력 타입 B가 같으므로 <code>f</code>의 결과를 <code>g</code>에 넘길 수 있습니다.</p>
+        <p><code>g ∘ f</code>는 <strong>f를 먼저 적용하고 g를 적용한다</strong>는 뜻입니다. C에서는 <code>g(f(a))</code>, Haskell에서는 <code>g . f</code>로 씁니다.</p>
+        <pre><code>f :: A -&gt; B
+g :: B -&gt; C
+composeExample :: A -&gt; C
+composeExample = g . f</code></pre>
+        <p>Haskell에서 <code>::</code>는 타입을 표시합니다. Unix 파이프 <code>lsof | grep Chrome</code>와 F#의 합성 연산자 <code>f &gt;&gt; g</code>는 실행 순서대로 왼쪽에서 오른쪽으로 읽습니다.</p>
+      </div>
+      <figure class="board">
+        <div class="path" aria-hidden="true">
+          <span class="node">A</span><span class="edge">f</span><span class="node">B</span><span class="edge" id="arrow-label">g</span><span class="node">C</span>
+        </div>
+        <figcaption><code>f</code>는 정수를 문자열로 바꿉니다. 다음 함수의 입력 타입을 바꿔 보세요.</figcaption>
+        <label for="next-function">두 번째 함수</label>
+        <select id="next-function">
+          <option value="length">g: 문자열 → 정수 (길이)</option>
+          <option value="double">d: 정수 → 정수 (두 배)</option>
+        </select>
+        <p class="result" id="type-result" aria-live="polite">정수 42 → 문자열 "42" → 정수 2</p>
+      </figure>
+    </section>
+
+    <section id="associativity" class="slide" data-title="1.2 결합법칙">
+      <div>
+        <p class="section-label">1.2 Properties of Composition</p>
+        <h2 tabindex="-1">결합법칙은 묶는 순서를 바꿀 수 있게 합니다</h2>
+        <p><code>f: A → B</code>, <code>g: B → C</code>, <code>h: C → D</code>가 이어지면, 어느 두 사상을 먼저 합성해도 같은 사상 A → D를 얻습니다.</p>
+        <p class="formula"><code>h ∘ (g ∘ f) = (h ∘ g) ∘ f</code></p>
+        <p>괄호는 어떤 합성 함수를 먼저 만들지 정합니다. 어느 쪽이든 값에는 <code>f</code>, <code>g</code>, <code>h</code> 순으로 적용하므로 두 함수 모두 모든 입력 <code>x</code>를 <code>h(g(f(x)))</code>로 보냅니다. Haskell에서는 함수 자체를 <code>==</code>로 비교할 수 없습니다.</p>
+      </div>
+      <figure class="board">
+        <figcaption><code>f(x) = x + 2</code>, <code>g(x) = 3x</code>, <code>h(x) = x − 1</code>입니다. 괄호를 바꿔 어느 함수가 먼저 묶이는지 보세요.</figcaption>
+        <label for="grouping">먼저 합성할 함수</label>
+        <select id="grouping">
+          <option value="gf">h ∘ (g ∘ f)</option>
+          <option value="hg">(h ∘ g) ∘ f</option>
+        </select>
+        <div class="path" id="group-path" aria-hidden="true">
+          <span class="node">A</span><span class="edge">g ∘ f</span><span class="node">C</span><span class="edge">h</span><span class="node">D</span>
+        </div>
+        <p class="result" id="group-result" aria-live="polite">1 → (1 + 2) × 3 = 9 → 9 − 1 = 8</p>
+      </figure>
+    </section>
+
+    <section id="identity" class="slide" data-title="1.2 항등 사상">
+      <div>
+        <p class="section-label">1.2 Properties of Composition</p>
+        <h2 tabindex="-1">항등 사상을 합성해도 사상은 그대로입니다</h2>
+        <p>모든 객체 A에는 자기 자신으로 가는 항등 사상 <code>id<sub>A</sub>: A → A</code>가 있습니다. <code>f: A → B</code>의 앞에는 A의 항등 사상을, 뒤에는 B의 항등 사상을 붙일 수 있습니다.</p>
+        <p class="formula"><code>f ∘ id<sub>A</sub> = f</code><br><code>id<sub>B</sub> ∘ f = f</code></p>
+        <pre><code>id :: a -&gt; a
+id x = x</code></pre>
+        <p>Haskell의 소문자 <code>a</code>는 타입 변수이고 <code>id x</code>에서 <code>x</code>는 인수입니다. 어떤 타입을 선택하든 <code>id</code>는 그 타입의 입력값을 그대로 돌려줍니다. 합성에서 <code>id</code>는 덧셈의 0과 같은 역할을 합니다. 예를 들어 함수를 반환하는 고차 함수는 변환이 필요 없을 때 <code>id</code>를 반환할 수 있습니다.</p>
+      </div>
+      <figure class="board">
+        <figcaption>정수 42를 문자열로 바꾸는 함수 앞이나 뒤에 항등 사상을 붙여 보세요.</figcaption>
+        <label for="identity-position">항등 사상의 위치</label>
+        <select id="identity-position">
+          <option value="before">변환 전 (정수의 항등 사상)</option>
+          <option value="after">변환 후 (문자열의 항등 사상)</option>
+        </select>
+        <div class="path" id="identity-path" aria-hidden="true">
+          <span class="node">A</span><span class="edge">idₐ</span><span class="node">A</span><span class="edge">f</span><span class="node">B</span>
+        </div>
+        <p class="result" id="identity-result" aria-live="polite">정수 42 → 정수 42 → 문자열 "42"</p>
+      </figure>
+    </section>
+
+    <section id="programming" class="slide" data-title="1.3 프로그래밍과 합성">
+      <div>
+        <p class="section-label">1.3 Composition is the Essence of Programming</p>
+        <h2 tabindex="-1">문제를 나누고 인터페이스로 연결합니다</h2>
+        <p>큰 문제를 먼저 작은 문제로 나눕니다. 각 문제를 해결한 뒤에는 작은 해결책을 합성해 전체 문제를 풉니다. 이렇게 나누면 한 번에 이해해야 할 구현 세부 사항을 줄일 수 있습니다.</p>
+        <p>원문은 연결에 필요한 정보와 구현에 필요한 정보를 각각 표면적과 부피에 비유합니다. 구현이 복잡해져도 연결할 때 알아야 하는 정보는 그만큼 늘어나지 않아야 합니다.</p>
+        <p>함수형 코드에서는 함수 선언이, 객체 지향 코드에서는 클래스의 인터페이스가 연결에 필요한 정보를 보여 줍니다. 범주론에서도 객체의 내부 구조를 살피지 않고 객체 사이의 사상을 다룹니다.</p>
+      </div>
+      <figure class="board">
+        <div class="path typed-path" aria-label="원문을 정제하면 문자열이 되고, 문자열의 길이를 세면 정수가 됩니다.">
+          <span class="node">원문</span><span class="edge">정제</span><span class="node">문자열</span><span class="edge">길이</span><span class="node">정수</span>
+        </div>
+        <figcaption>정제 규칙을 바꿔도 정제 함수가 문자열을 반환하는 한 길이 함수에 연결할 수 있습니다.</figcaption>
+        <label for="text-input">원문</label>
+        <input id="text-input" value="  hello   world  ">
+        <p class="result" id="text-result" aria-live="polite">"hello world" → 11</p>
+        <details><summary>정제 함수의 구현 보기</summary>
+          <pre><code>const clean = text =&gt;
+  text.trim().replace(/\s+/g, " ");
+const count = text =&gt; [...text].length;</code></pre>
+          <p>앞뒤 공백을 지우고 연속된 공백을 하나로 줄인 뒤 유니코드 코드 포인트 수를 셉니다.</p>
+        </details>
+      </figure>
+    </section>
+
+    <section id="challenges" class="slide challenges" data-title="1.4 Challenges">
+      <p class="section-label">1.4 연습문제</p>
+      <h2 tabindex="-1" lang="en">Challenges</h2>
+      <ol>
+        <li>
+          <p>좋아하는 언어로 항등 함수를 구현하세요. Haskell을 골랐다면 다른 언어도 써 보세요.</p>
+          <details><summary>답과 해설 보기</summary>
+            <pre><code>const id = value =&gt; value;</code></pre>
+            <p>입력을 그대로 반환합니다. JavaScript 객체를 넘기면 복사본을 만들지 않고 같은 객체 참조를 돌려줍니다.</p>
+          </details>
+        </li>
+        <li>
+          <p>두 함수를 인수로 받아 합성 함수를 반환하는 함수를 구현하세요.</p>
+          <details><summary>답과 해설 보기</summary>
+            <pre><code>const compose = (g, f) =&gt; value =&gt; g(f(value));
+const lengthOfNumber = compose(text =&gt; text.length, String);
+lengthOfNumber(42); // 2</code></pre>
+            <p>인수의 순서를 <code>g ∘ f</code>와 맞췄습니다. 반환된 함수는 입력에 <code>f</code>를 적용하고 그 결과를 <code>g</code>에 넘깁니다.</p>
+          </details>
+        </li>
+        <li>
+          <p>합성 함수가 좌우 항등법칙을 따르는지 검사하는 프로그램을 작성하세요.</p>
+          <details><summary>답과 해설 보기</summary>
+            <pre><code>const f = value =&gt; "[" + value + "]";
+for (const value of [-2, 0, 5]) {
+  const expected = f(value);
+  if (compose(f, id)(value) !== expected ||
+      compose(id, f)(value) !== expected) {
+    throw new Error("항등법칙을 만족하지 않습니다.");
+  }
+}</code></pre>
+            <p>1번의 <code>id</code>와 2번의 <code>compose</code>를 사용합니다. 각 입력에 대해 좌우 합성의 결과를 <code>f(value)</code>와 비교합니다. 이 검사는 선택한 입력들의 결과를 확인합니다. 일반적인 성질은 임의의 <code>x</code>에 대해 <code>f(id(x)) = f(x) = id(f(x))</code>를 보이면 됩니다.</p>
+          </details>
+        </li>
+        <li>
+          <p>월드 와이드 웹을 범주로 볼 수 있을까요? 링크는 사상인가요?</p>
+          <details><summary>답과 해설 보기</summary>
+            <p>페이지를 객체로, 직접 링크만을 사상으로 두면 A → B와 B → C가 있어도 A → C 링크나 각 페이지의 자기 링크가 없을 수 있습니다.</p>
+            <p>유한한 링크 경로를 사상으로 두면 범주가 됩니다. 직접 링크는 길이 1의 사상이고, 합성은 경로 이어 붙이기이며, 항등 사상은 각 페이지의 길이 0인 경로입니다. 세 경로를 이어 붙이면 괄호를 어디에 놓아도 같은 링크 순서를 얻습니다.</p>
+          </details>
+        </li>
+        <li>
+          <p>Facebook에서 사람을 객체로, 친구 관계를 사상으로 두면 범주가 되나요?</p>
+          <details><summary>답과 해설 보기</summary>
+            <p>직접 친구 관계로는 범주가 되지 않습니다. 앨리스가 밥과 친구이고 밥이 캐럴과 친구여도 앨리스와 캐럴이 친구일 필요는 없습니다. 각 사람의 자기 자신과의 관계도 항등 사상으로 주어져야 합니다.</p>
+            <p>친구 관계를 여러 번 따라가서 도달할 수 있는지를 기준으로 삼고, 제자리에서 끝나는 길이 0의 이동을 허용하면 범주를 만들 수 있습니다. 이 경우 도달 가능한 사람 쌍마다 사상을 하나씩 둡니다.</p>
+          </details>
+        </li>
+        <li>
+          <p>어떤 조건에서 방향 그래프를 범주로 볼 수 있나요?</p>
+          <details><summary>답과 해설 보기</summary>
+            <p>정점을 객체로, 기존 간선을 사상으로 둘 경우 모든 정점에 항등으로 삼을 루프가 있어야 합니다. 끝점이 맞는 모든 간선 쌍에는 기존 간선 중 하나를 합성 결과로 지정해야 하고, 그 선택이 결합법칙과 좌우 항등법칙을 만족해야 합니다.</p>
+            <p>두 정점 사이에 방향별로 간선이 최대 하나인 그래프라면 자기 루프가 모두 있고 연결 관계가 추이적이면 충분합니다. 합성 결과를 선택할 여지가 없기 때문에 법칙이 성립합니다.</p>
+            <p>어떤 방향 그래프든 유한 경로를 사상으로 삼으면 자유 범주를 만들 수 있습니다. 합성은 경로를 잇는 연산이고, 항등 사상은 각 정점의 빈 경로입니다.</p>
+          </details>
+        </li>
+      </ol>
+      <footer>이 강의는 Bartosz Milewski가 쓰고 Igal Tabachnik이 편집한 <a href="https://github.com/hmemcpy/milewski-ctfp-pdf">원본 PDF v1.3.0</a>의 1장(책 2–10쪽)을 한국어로 재구성했습니다. 강의 자료는 <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>으로 공개합니다. <a href="https://bartoszmilewski.com/2014/11/04/category-the-essence-of-composition/">저자의 원문 보기</a></footer>
+    </section>
+  </main>
+</body>
+</html>
