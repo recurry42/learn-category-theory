@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2장. 타입과 함수 | 범주론 강의</title>
+  <link rel="stylesheet" href="../styles.css">
+  <script src="deck.js" defer></script>
+  <script src="chapter-02.js" defer></script>
+</head>
+<body class="lecture">
+  <header class="site-header" aria-label="강의 경로">
+    <a href="../">범주론 강의</a><a href="./">책 목차</a><span aria-current="page">2장</span>
+  </header>
+  <nav class="deck-controls" aria-label="슬라이드 이동" hidden>
+    <button id="previous" type="button" aria-label="이전 슬라이드">← <span>이전</span></button>
+    <label class="slide-picker"><span class="sr-only">슬라이드 선택</span><select id="slide-select"></select></label>
+    <button id="next" type="button" aria-label="다음 슬라이드"><span>다음</span> →</button>
+  </nav>
+  <main class="deck">
+    <section id="type-checking" class="slide" data-title="2.1 타입 검사의 역할">
+      <div>
+        <p class="section-label" lang="en">2 Types and Functions</p>
+        <h1 tabindex="-1">타입과 함수</h1>
+        <p class="section-label" lang="en">2.1 Who Needs Types?</p>
+        <p>타입(type)은 어떤 값이 올 수 있는지 설명합니다. 원문의 사고 실험처럼 원숭이들이 아무 키나 눌러 프로그램을 만든다면, 문법 검사(syntax checking)가 먼저 문법에 맞지 않는 코드를 걸러 냅니다. 타입 검사(type checking)는 문법에 맞더라도 값의 종류가 맞지 않는 코드까지 걸러 냅니다.</p>
+        <p>정적 타입 검사(static type checking)는 실행 전에 타입 불일치를 찾습니다. 동적 타입 검사(dynamic type checking)는 해당 연산이 실행될 때 타입을 확인합니다. 강한 타입 지정과 약한 타입 지정(strong and weak typing)을 구분할 때는 암묵적 형 변환을 얼마나 허용하는지 같은 규칙도 고려합니다.</p>
+      </div>
+      <figure class="board">
+        <figcaption>Haskell의 <code>not :: Bool → Bool</code>에 어떤 인수를 넘길지 고르세요.</figcaption>
+        <label for="type-expression">검사할 식</label>
+        <select id="type-expression">
+          <option value="valid">not True</option>
+          <option value="type">not "True"</option>
+          <option value="syntax">not (True</option>
+        </select>
+        <ol class="stages" aria-label="검사 과정">
+          <li id="syntax-stage">문법 ✓</li><li id="type-stage">타입 ✓</li><li id="value-stage">결과 False</li>
+        </ol>
+        <p class="result" id="check-result" aria-live="polite"><code>True</code>는 <code>Bool</code> 값이므로 <code>not</code>에 전달할 수 있습니다.</p>
+      </figure>
+    </section>
+
+    <section id="composability" class="slide" data-title="2.2 합성 가능성">
+      <div>
+        <p class="section-label" lang="en">2.2 Types Are About Composability</p>
+        <h2 tabindex="-1">타입으로 함수가 이어지는지 확인합니다</h2>
+        <p>합성 가능성(composability)은 화살표의 양끝에 달려 있습니다. <code>f: A → B</code> 다음에 <code>g: B → C</code>를 합성하려면 <code>f</code>가 반환하는 B를 <code>g</code>가 받아야 합니다.</p>
+        <p>타입 추론(type inference)은 문맥에서 타입을 알아냅니다. 타입 표기(type annotation)를 직접 쓰면 함수의 인터페이스(interface)가 드러납니다. 인수의 타입을 바꾸면 정적 검사기는 타입이 어긋난 호출부를 찾아냅니다. 테스트는 실제로 실행한 호출에서 이런 문제를 발견합니다.</p>
+        <p>타입이 맞아도 계산 결과가 요구사항과 다를 수 있습니다. 예를 들어 문자열 길이를 돌려주는 함수가 항상 정수 0을 반환해도 타입은 맞습니다. 결과의 의미는 테스트나 증명으로 확인해야 합니다.</p>
+      </div>
+      <figure class="board">
+        <figcaption>정수 42를 문자열로 바꿉니다. 뒤에 붙인 함수가 어떤 값을 받는지 확인하세요.</figcaption>
+        <label for="composition-target">두 번째 함수</label>
+        <select id="composition-target">
+          <option value="length">문자열 → 정수 (길이)</option>
+          <option value="zero">문자열 → 정수 (항상 0)</option>
+          <option value="increment">정수 → 정수 (1 더하기)</option>
+        </select>
+        <ol class="stages" aria-label="값이 흐르는 순서">
+          <li>정수 42</li><li>문자열 "42"</li><li id="composition-output">정수 2</li>
+        </ol>
+        <p class="result" id="composition-result" aria-live="polite">타입 검사 통과. 문자열의 길이는 2입니다.</p>
+      </figure>
+    </section>
+
+    <section id="sets" class="slide" data-title="2.3 값의 집합과 Set">
+      <div>
+        <p class="section-label" lang="en">2.3 What Are Types?</p>
+        <h2 tabindex="-1">타입을 값의 집합으로 봅니다</h2>
+        <p>집합(set)으로 보면 <code>Bool</code>에는 <code>True</code>와 <code>False</code> 두 값이 있습니다. Haskell에서 <code>Char</code>는 유니코드 문자를 나타내고, <code>String</code>은 <code>[Char]</code>의 별칭입니다. <code>Int</code>의 값은 유한하지만 <code>Integer</code>는 크기에 고정된 한계가 없는 정수를 나타냅니다.</p>
+        <p>집합의 범주(category of sets) <code>Set</code>에서 객체(object)는 집합이고 사상(morphism)은 함수입니다. 함수는 정의역(domain)의 각 원소를 공역(codomain)의 값 하나에 대응시킵니다. 서로 다른 입력이 같은 출력으로 갈 수 있습니다.</p>
+      </div>
+      <figure class="board">
+        <figcaption>불리언 함수 <code>not</code>과 상수 함수(constant function)를 비교하세요.</figcaption>
+        <label for="set-function">Bool → Bool</label>
+        <select id="set-function">
+          <option value="not">not</option>
+          <option value="constant">const True</option>
+        </select>
+        <div class="path"><span class="value-node">False</span><span class="edge">↦</span><span class="value-node" id="false-image">True</span></div>
+        <div class="path"><span class="value-node">True</span><span class="edge">↦</span><span class="value-node" id="true-image">False</span></div>
+        <p class="result" id="set-result" aria-live="polite">두 입력이 서로 다른 출력으로 갑니다.</p>
+      </figure>
+    </section>
+
+    <section id="bottom" class="slide" data-title="2.3 바닥값과 부분 함수">
+      <div>
+        <p class="section-label" lang="en">2.3 What Are Types?</p>
+        <h2 tabindex="-1">계산이 값을 내놓지 않을 때</h2>
+        <p>수학적 함수(mathematical function)는 입력마다 대응하는 값이 있지만, 프로그램은 계산이 끝나지 않거나 오류를 낼 수 있습니다. 정지 문제(halting problem) 때문에 임의의 프로그램이 멈출지 항상 판정하는 알고리즘은 없습니다.</p>
+        <p>원문은 관찰 가능한 정상값을 얻지 못하는 경우를 바닥값(bottom) <code>⊥</code>로 나타냅니다. Haskell의 <code>undefined</code>는 이런 경우를 명시합니다. <code>f x = undefined</code>는 적용 결과가 바닥값이고, <code>f = undefined</code>는 함수 자체가 바닥값입니다. 둘 다 <code>Bool → Bool</code>이라는 타입을 가질 수 있습니다.</p>
+        <p>일부 입력에서 정상값을 얻지 못하는 것은 부분 함수(partial function)입니다. 모든 정상 입력에서 정상 결과를 내는 것은 전함수(total function)입니다. 원문은 이런 차이가 있는 Haskell의 타입과 함수의 범주를 <code>Hask</code>라고 부르고, 이후에는 필요에 따라 바닥값을 생략하고 <code>Set</code>처럼 다룹니다.</p>
+      </div>
+      <figure class="board">
+        <figcaption>같은 <code>Bool → Bool</code> 타입이라도 실제 결과는 다릅니다. 실행을 흉내 낸 그림에서 입력을 바꿔 보세요.</figcaption>
+        <label for="bottom-input">입력</label>
+        <select id="bottom-input"><option>False</option><option>True</option></select>
+        <div class="path"><span class="value-node bottom-value">False</span><span class="edge">not</span><span class="value-node" id="total-output">True</span></div>
+        <div class="path"><span class="value-node bottom-value">False</span><span class="edge">부분 함수</span><span class="value-node" id="partial-output">True</span></div>
+        <p class="result" id="bottom-result" aria-live="polite">입력이 False일 때 두 함수 모두 True를 반환합니다.</p>
+      </figure>
+    </section>
+
+    <section id="semantics" class="slide" data-title="2.4 수학적 모델">
+      <div>
+        <p class="section-label" lang="en">2.4 Why Do We Need a Mathematical Model?</p>
+        <h2 tabindex="-1">실행 과정을 보거나 수학적 의미를 봅니다</h2>
+        <p>조작적 의미론(operational semantics)은 프로그램이 어떤 실행 단계를 밟는지 규칙으로 설명합니다. 지시적 의미론(denotational semantics)은 프로그램의 구성 요소에 수학적 의미를 부여합니다. 그 모델에서 성질을 정리로 표현하고 증명할 수 있습니다.</p>
+        <pre><code>fact n = product [1..n]</code></pre>
+        <p>팩토리얼은 변수 갱신을 따라가며 이해할 수도 있고, <code>1</code>부터 <code>n</code>까지의 곱으로 이해할 수도 있습니다. <code>0!</code>은 빈 곱이므로 1입니다.</p>
+        <details><summary>C 스타일의 반복문 구현 보기</summary>
+          <pre><code>int fact(int n) {
+    int result = 1;
+    for (int i = 2; i &lt;= n; ++i) {
+        result *= i;
+    }
+    return result;
+}</code></pre>
+        </details>
+        <p>키보드 입력이나 네트워크 전송 같은 계산 효과(computational effect)에는 별도의 수학적 모델이 필요합니다. 원문은 Eugenio Moggi의 모나드(monad)를 그 방법으로 소개합니다.</p>
+      </div>
+      <figure class="board">
+        <figcaption>같은 팩토리얼을 실행 단계와 곱셈식으로 비교하세요.</figcaption>
+        <label for="factorial-input">입력 n</label>
+        <select id="factorial-input">
+          <option>0</option><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option>
+        </select>
+        <label for="factorial-view">보기</label>
+        <select id="factorial-view">
+          <option value="steps">누적 변수의 변화</option>
+          <option value="product">수학적 곱셈식</option>
+        </select>
+        <p class="result" id="factorial-result" aria-live="polite">누적값 1 → 2 → 6 → 24</p>
+      </figure>
+    </section>
+
+    <section id="purity" class="slide" data-title="2.5 순수 함수와 부수 효과">
+      <div>
+        <p class="section-label" lang="en">2.5 Pure and Dirty Functions</p>
+        <h2 tabindex="-1">반환값과 부수 효과를 따로 살핍니다</h2>
+        <p>순수 함수(pure function)는 같은 입력에서 같은 결과를 내고 부수 효과(side effect)를 일으키지 않습니다. 제곱 함수는 <code>3</code>을 받을 때마다 <code>9</code>를 돌려줍니다.</p>
+        <p>호출할 때마다 제곱을 돌려주면서 로그를 쓰는 함수는 부수 효과가 있습니다. 상태(state)를 읽거나 갱신하는 함수는 같은 인수를 받아도 다른 결과를 낼 수 있습니다.</p>
+        <p>Haskell에서는 순수 함수로 효과를 나타내는 값을 구성하고, 효과가 일어나는 과정은 <code>IO</code> 같은 타입으로 표현합니다.</p>
+      </div>
+      <figure class="board">
+        <figcaption>입력 3으로 여러 번 호출해 반환값, 로그, 상태가 어떻게 달라지는지 보세요.</figcaption>
+        <label for="purity-mode">함수</label>
+        <select id="purity-mode">
+          <option value="square">제곱</option>
+          <option value="log">제곱하고 로그 기록</option>
+          <option value="accumulate">3을 상태에 누적하고 반환</option>
+        </select>
+        <button class="demo-button" id="call-function" type="button">3으로 호출</button>
+        <p class="result" id="purity-result" aria-live="polite">아직 호출하지 않았습니다.</p>
+      </figure>
+    </section>
+
+    <section id="void-unit" class="slide" data-title="2.6 Void와 단위 타입">
+      <div>
+        <p class="section-label" lang="en">2.6 Examples of Types</p>
+        <h2 tabindex="-1">값이 없거나 하나뿐인 타입</h2>
+        <p>빈 타입(empty type) <code>Void</code>에는 정상값이 없습니다. 따라서 <code>absurd :: Void → a</code>에 넘길 정상 인수도 없습니다. 집합 모델에서는 빈 집합에서 어떤 집합으로든 빈 함수가 하나씩 있습니다. 커리-하워드 대응(Curry–Howard correspondence)에서 <code>Void</code>는 거짓을 뜻하고, <code>absurd</code>의 타입은 거짓에서 임의의 명제가 따라온다는 뜻입니다.</p>
+        <p>단위 타입(unit type) <code>()</code>에는 값 <code>()</code> 하나가 있습니다. <code>() → A</code>인 함수는 A에서 출력값 하나를 고릅니다. <code>A → ()</code>인 함수는 모든 입력을 <code>()</code>로 보내므로 하나뿐입니다.</p>
+        <pre><code>f44 :: () -&gt; Integer
+f44 () = 44
+
+unit :: a -&gt; ()
+unit _ = ()</code></pre>
+        <p><code>unit</code>처럼 타입마다 같은 정의를 쓰는 성질을 매개변수 다형성(parametric polymorphism)이라고 합니다. C++의 인수 없는 함수나 <code>void</code> 반환은 단위 타입과 비교할 수 있습니다.</p>
+      </div>
+      <figure class="board">
+        <figcaption>정의역을 바꿔 <code>Bool</code>로 가는 함수를 몇 개 만들 수 있는지 확인하세요.</figcaption>
+        <label for="small-domain">정의역</label>
+        <select id="small-domain"><option value="void">Void</option><option value="unit">()</option></select>
+        <div class="path" aria-hidden="true"><span id="small-input" class="value-node">∅</span><span class="edge">함수</span><span class="value-node">Bool</span></div>
+        <p class="result" id="small-result" aria-live="polite">Void → Bool은 1개입니다. 대응시킬 입력이 없습니다.</p>
+      </figure>
+    </section>
+
+    <section id="bool" class="slide" data-title="2.6 Bool과 술어">
+      <div>
+        <p class="section-label" lang="en">2.6 Examples of Types</p>
+        <h2 tabindex="-1">Bool로 질문에 답합니다</h2>
+        <pre><code>data Bool = True | False</code></pre>
+        <p><code>Bool → A</code>는 <code>True</code>와 <code>False</code>에 대응하는 A의 값을 하나씩 고릅니다. 두 출력에 같은 값을 골라도 됩니다.</p>
+        <p><code>A → Bool</code>은 각 입력이 조건을 만족하는지 답하는 술어(predicate)입니다. 예를 들어 <code>isDigit</code>는 문자가 ASCII 숫자 <code>0</code>부터 <code>9</code> 중 하나인지 검사합니다. <a href="https://hackage.haskell.org/package/base/docs/Data-Char.html#v:isDigit">Haskell의 Data.Char 문서</a></p>
+      </div>
+      <figure class="board">
+        <figcaption>첫 문자를 <code>isDigit</code> 술어에 넘겨 보세요.</figcaption>
+        <label for="predicate-input">입력 문자</label>
+        <input id="predicate-input" value="7">
+        <div class="path" aria-hidden="true"><span class="value-node">Char</span><span class="edge">isDigit</span><span class="value-node">Bool</span></div>
+        <p class="result" id="predicate-result" aria-live="polite">"7" → True</p>
+      </figure>
+    </section>
+
+    <section id="challenges" class="slide challenges" data-title="2.7 Challenges">
+      <p class="section-label">2.7 연습문제</p>
+      <h2 tabindex="-1" lang="en">Challenges</h2>
+      <ol>
+        <li>
+          <p>순수 함수 <code>f</code>를 받아 인수별로 결과를 저장하는 고차 함수(higher-order function) <code>memoize</code>를 구현하세요. 같은 인수로 계산을 반복하며 실행이 얼마나 줄어드는지 확인하세요.</p>
+          <details><summary>답과 해설 보기</summary>
+            <pre><code>const memoize = f =&gt; {
+  const cache = new Map();
+  return value =&gt; {
+    if (!cache.has(value)) {
+      cache.set(value, f(value));
+    }
+    return cache.get(value);
+  };
+};</code></pre>
+            <p>메모이제이션(memoization)은 같은 입력으로 이미 계산한 결과를 다시 쓰는 방법입니다. 이 구현에서 문자열이나 정수는 값으로 비교하고 객체는 참조로 비교합니다. <code>has</code>로 확인하므로 <code>undefined</code>라는 반환값도 저장할 수 있습니다.</p>
+            <div class="board">
+              <label for="memo-input">팩토리얼 입력</label>
+              <select id="memo-input"><option>8</option><option>9</option><option>10</option></select>
+              <button class="demo-button" id="memo-call" type="button">호출</button>
+              <p class="result" id="memo-result" aria-live="polite">아직 호출하지 않았습니다.</p>
+            </div>
+          </details>
+        </li>
+        <li>
+          <p>표준 라이브러리의 난수 생성 함수를 메모이제이션해 보세요. 원래 함수처럼 동작하나요?</p>
+          <details><summary>답과 해설 보기</summary>
+            <pre><code>const cachedRandom = memoize(() =&gt; Math.random());
+const first = cachedRandom();
+console.assert(cachedRandom() === first);</code></pre>
+            <p>첫 번째 난수가 저장됩니다. 이후에는 새 난수를 뽑는 대신 첫 값을 재사용합니다. <code>Math.random()</code>은 같은 호출이라도 다른 값을 내놓을 수 있으므로 메모이제이션이 원래 동작을 보존하지 않습니다.</p>
+          </details>
+        </li>
+        <li>
+          <p>시드(seed)로 난수 생성기를 초기화하고 첫 값을 반환하는 함수를 구현하세요. 이 함수를 메모이제이션하면 동작이 보존되나요?</p>
+          <details><summary>답과 해설 보기</summary>
+            <pre><code>const randomFromSeed = seed =&gt;
+  (Math.imul(1664525, seed) + 1013904223) &gt;&gt;&gt; 0;
+
+const cachedSeed = memoize(randomFromSeed);
+console.assert(cachedSeed(42) === randomFromSeed(42));</code></pre>
+            <p>이 예제는 입력을 32비트 시드로 사용하는 선형 합동 생성기(linear congruential generator)의 첫 상태를 계산합니다. 호출마다 같은 시드에서 시작하고 공유 상태를 바꾸지 않으므로 같은 시드는 같은 값을 반환합니다. 따라서 메모이제이션해도 결과가 같습니다.</p>
+          </details>
+        </li>
+        <li>
+          <p>본문의 C++ 팩토리얼, <code>std::getchar()</code>, <code>Hello!</code>를 출력하고 <code>true</code>를 반환하는 함수, <code>static int y</code>에 <code>x</code>를 누적하는 함수 중 어느 것이 순수한가요? 메모이제이션 전후를 비교하세요.</p>
+          <details><summary>답과 해설 보기</summary>
+            <ul>
+              <li>팩토리얼은 계산이 <code>int</code> 범위 안에 있는 음이 아닌 입력에서 순수합니다. 같은 입력을 다시 계산하지 않아도 결과가 같습니다.</li>
+              <li><code>std::getchar()</code>는 입력 스트림을 읽고 진행시킵니다. 첫 값을 저장하면 같은 문자를 반복해서 반환하며 뒤의 문자를 소비하지 않습니다.</li>
+              <li><code>Hello!</code>를 출력하는 함수는 반환값이 항상 <code>true</code>여도 출력이라는 부수 효과가 있습니다. 저장한 값을 반환하면 두 번째 호출부터 출력이 사라집니다.</li>
+              <li><code>static int y</code>에 누적하는 함수는 상태를 바꿉니다. 초기 상태에서 3으로 두 번 호출하면 원래 함수는 3과 6을 반환합니다. 메모이제이션하면 3과 3을 반환하고 두 번째 상태 갱신이 빠집니다.</li>
+            </ul>
+          </details>
+        </li>
+        <li>
+          <p><code>Bool → Bool</code> 함수는 몇 개일까요? 모두 구현하세요.</p>
+          <details><summary>답과 해설 보기</summary>
+            <p><code>False</code>의 출력에 두 가지, <code>True</code>의 출력에도 두 가지 선택지가 있으므로 <code>2 × 2 = 4</code>개입니다.</p>
+            <pre><code>alwaysFalse, alwaysTrue, same, negateBool :: Bool -&gt; Bool
+alwaysFalse _ = False
+alwaysTrue _ = True
+same b = b
+negateBool b = not b</code></pre>
+          </details>
+        </li>
+        <li>
+          <p><code>Void</code>, <code>()</code>, <code>Bool</code>을 객체로 하고, 그 사이의 모든 함수를 화살표로 하는 범주를 그리세요. 각 화살표에 함수 이름을 붙이세요.</p>
+          <details><summary>답과 해설 보기</summary>
+            <p>바닥값을 생략한 집합 모델을 사용합니다. 행에서 열로 가는 화살표를 읽으세요. 각 칸에는 그 방향의 화살표를 모두 적었습니다.</p>
+            <table class="arrow-table">
+              <caption>출발 객체에서 도착 객체로 가는 사상</caption>
+              <thead><tr><th scope="col">출발 ↓ 도착 →</th><th scope="col">Void</th><th scope="col">()</th><th scope="col">Bool</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Void</th><td><code>id</code></td><td><code>absurd</code></td><td><code>absurd</code></td></tr>
+                <tr><th scope="row">()</th><td>없음</td><td><code>id</code></td><td><code>chooseFalse</code>, <code>chooseTrue</code></td></tr>
+                <tr><th scope="row">Bool</th><td>없음</td><td><code>unit</code></td><td><code>id</code>, <code>not</code>, <code>alwaysFalse</code>, <code>alwaysTrue</code></td></tr>
+              </tbody>
+            </table>
+            <p>11개의 사상이 있습니다. <code>chooseFalse () = False</code>와 <code>chooseTrue () = True</code>는 각각 단위값을 불리언 값 하나로 보냅니다. <code>Void</code>에서 자기 자신으로 가는 빈 함수는 항등 사상입니다. 반대로 원소가 있는 집합에서 <code>Void</code>로 가는 함수는 만들 수 없습니다. 합성은 일반 함수 합성과 같습니다.</p>
+          </details>
+        </li>
+      </ol>
+      <footer>이 강의는 Bartosz Milewski가 쓰고 Igal Tabachnik이 편집한 <a href="https://github.com/hmemcpy/milewski-ctfp-pdf">원본 PDF v1.3.0</a>의 2장(책 11–26쪽)을 한국어로 재구성했습니다. 강의 자료는 <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>으로 공개합니다.</footer>
+    </section>
+  </main>
+</body>
+</html>

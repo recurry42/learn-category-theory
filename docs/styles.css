@@ -18,7 +18,7 @@ body { margin: 0; }
 [hidden] { display: none !important; }
 a { color: var(--accent); text-underline-offset: .22em; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
-h1, h2 { line-height: 1.16; letter-spacing: -.045em; margin: 0 0 .55em; overflow-wrap: anywhere; }
+h1, h2 { line-height: 1.16; letter-spacing: -.045em; margin: 0 0 .55em; word-break: keep-all; overflow-wrap: anywhere; }
 h1 { font-size: clamp(2.4rem, 6vw, 5.8rem); }
 h2 { font-size: clamp(1.85rem, 3.8vw, 3.5rem); }
 p { margin: .85em 0; }
@@ -171,10 +171,38 @@ footer { margin-top: 2rem; color: var(--muted); font-size: .88rem; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media (max-width: 48rem) {
-  .slide { grid-template-columns: 1fr; min-height: auto; }
+  .slide { grid-template-columns: minmax(0, 1fr); min-height: auto; }
   .board { max-width: 38rem; }
 }
 @media (max-width: 26rem) {
   .deck-controls button span { display: none; }
   .deck-controls { gap: .35rem; }
 }
+
+.stages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.stages li, .value-node {
+  padding: .28rem .55rem;
+  border: 1px solid currentColor;
+  border-radius: .45rem;
+  background: white;
+}
+.stages li + li { margin-inline-start: .9rem; position: relative; }
+.stages li + li::before { content: "→"; position: absolute; inset-inline-start: -1.15rem; }
+.demo-button {
+  justify-self: start;
+  padding: .4rem .75rem;
+  border: 1px solid currentColor;
+  border-radius: .4rem;
+  background: white;
+}
+.arrow-table { width: 100%; border-collapse: collapse; text-align: left; overflow-wrap: anywhere; }
+.arrow-table caption { text-align: left; padding-block: .5rem; font-weight: 700; }
+.arrow-table th, .arrow-table td { padding: .4rem; border-bottom: 1px solid var(--line); vertical-align: top; }
